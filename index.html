@@ -19,6 +19,9 @@ header .sub{font-size:12px;opacity:.85}
 header .sp{flex:1}
 .mode{font-size:12px;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.18)}
 .mode.demo{background:#ffcc80;color:#5d3a00}
+.lang{display:inline-flex;border:1px solid rgba(255,255,255,.5);border-radius:8px;overflow:hidden}
+.lang button{border:0;border-radius:0;background:transparent;color:#fff;padding:5px 10px;font-size:12.5px}
+.lang button.on{background:#fff;color:var(--pri);font-weight:700}
 button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:7px 12px}
 button:hover{border-color:#c5ced8}
 button.pri{background:var(--pri);border-color:var(--pri);color:#fff}
@@ -77,7 +80,6 @@ tr.tot td{font-weight:700;background:#f5f7f9}
 .modal h3{margin:0 0 14px}
 .warnbox{background:var(--warn-soft);border:1px solid #ffd699;color:#6b4100;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px}
 .chart{position:relative;height:260px}
-.legend-dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:middle}
 .hide{display:none!important}
 @media print{header,nav,.noprint{display:none!important}main{padding:0}.card{border:0}}
 </style>
@@ -86,19 +88,20 @@ tr.tot td{font-weight:700;background:#f5f7f9}
 <header>
   <div>
     <h1>VC Appointment Tracker</h1>
-    <div class="sub">Konsultasi Secara Maya · KK Sungai Besi</div>
+    <div class="sub" data-i="subtitle"></div>
   </div>
   <div class="sp"></div>
   <span id="modeTag" class="mode">—</span>
-  <button class="ghost sm" onclick="reload()">↻ Muat semula</button>
-  <button class="ghost sm" onclick="openSettings()">⚙ Tetapan</button>
+  <span class="lang"><button data-lang="ms">BM</button><button data-lang="en">EN</button></span>
+  <button class="ghost sm" onclick="reload()" data-i="reload"></button>
+  <button class="ghost sm" onclick="openSettings()" data-i="settings"></button>
 </header>
 <nav id="nav">
-  <button data-t="dash" class="on">📊 Dashboard</button>
-  <button data-t="daftar">➕ Daftar Pesakit</button>
-  <button data-t="temu">✅ Temujanji Harian</button>
-  <button data-t="reten">📄 Reten Bulanan</button>
-  <button data-t="rekod">🗂 Semua Rekod</button>
+  <button data-t="dash" class="on" data-i="tabDash"></button>
+  <button data-t="daftar" data-i="tabReg"></button>
+  <button data-t="temu" data-i="tabDaily"></button>
+  <button data-t="reten" data-i="tabReten"></button>
+  <button data-t="rekod" data-i="tabRec"></button>
 </nav>
 
 <main>
@@ -108,32 +111,32 @@ tr.tot td{font-weight:700;background:#f5f7f9}
   <div class="grid g2">
     <div class="card">
       <div class="row" style="justify-content:space-between;margin-bottom:8px">
-        <h2 style="margin:0">Temujanji setiap hari</h2>
+        <h2 style="margin:0" data-i="perDay"></h2>
         <input type="month" id="dashMonth" style="width:auto">
       </div>
       <div class="chart"><canvas id="cDaily"></canvas></div>
     </div>
     <div class="card">
-      <h2>7 hari akan datang</h2>
+      <h2 data-i="next7"></h2>
       <div id="upcoming"></div>
     </div>
   </div>
   <div class="grid g2">
-    <div class="card"><h2>Trend bulanan <span id="trendYear" style="color:var(--muted);font-weight:400"></span></h2><div class="chart"><canvas id="cTrend"></canvas></div></div>
-    <div class="card"><h2>Skop perkhidmatan (bulan dipilih, hadir)</h2><div class="chart"><canvas id="cSkop"></canvas></div></div>
+    <div class="card"><h2><span data-i="trend"></span> <span id="trendYear" style="color:var(--muted);font-weight:400"></span></h2><div class="chart"><canvas id="cTrend"></canvas></div></div>
+    <div class="card"><h2 data-i="skopChart"></h2><div class="chart"><canvas id="cSkop"></canvas></div></div>
   </div>
 </section>
 
 <!-- DAFTAR -->
 <section id="t-daftar" class="hide">
   <div class="card">
-    <h2>Daftar temujanji VC</h2>
+    <h2 data-i="regTitle"></h2>
     <div id="dupWarn"></div>
     <form id="fDaftar" class="form" autocomplete="off"></form>
     <div class="row" style="margin-top:16px">
-      <button class="pri" onclick="submitDaftar()">Simpan temujanji</button>
-      <button onclick="resetDaftar(true)">Kosongkan</button>
-      <span class="hint">Tarikh, skop dan platform kekal selepas simpan supaya mudah daftar pesakit seterusnya.</span>
+      <button class="pri" onclick="submitDaftar()" data-i="saveAppt"></button>
+      <button onclick="resetDaftar(true)" data-i="clear"></button>
+      <span class="hint" data-i="regHint"></span>
     </div>
   </div>
 </section>
@@ -146,7 +149,7 @@ tr.tot td{font-weight:700;background:#f5f7f9}
         <button onclick="shiftDay(-1)">◀</button>
         <input type="date" id="temuDate" style="width:auto">
         <button onclick="shiftDay(1)">▶</button>
-        <button onclick="setDay(todayISO())">Hari ini</button>
+        <button onclick="setDay(todayISO())" data-i="today"></button>
       </div>
       <div id="temuStats" class="hint"></div>
     </div>
@@ -159,20 +162,20 @@ tr.tot td{font-weight:700;background:#f5f7f9}
 <section id="t-reten" class="hide">
   <div class="card noprint">
     <div class="row">
-      <label style="margin:0">Tahun</label>
+      <label style="margin:0" data-i="year"></label>
       <select id="retenYear" style="width:auto"></select>
       <div class="sp" style="flex:1"></div>
-      <button onclick="copyReten()">📋 Salin jadual</button>
+      <button onclick="copyReten()" data-i="copyTbl"></button>
       <button onclick="csvReten()">⬇ CSV</button>
-      <button onclick="window.print()">🖨 Cetak / PDF</button>
+      <button onclick="window.print()" data-i="print"></button>
     </div>
-    <div class="hint" style="margin-top:8px">Dikira automatik dari semua temujanji. Jadual yang sama ditulis ke tab <b>Reten &lt;tahun&gt;</b> dalam Google Sheet setiap kali ada perubahan.</div>
+    <div class="hint" style="margin-top:8px" data-i="retenHint" data-html="1"></div>
   </div>
   <div id="retenWarn"></div>
   <div class="card">
     <h2 id="retenTitle"></h2>
     <div class="scroll"><table id="retenTbl"></table></div>
-    <div class="hint" style="margin-top:8px">Demografik dan "Diberi janjitemu" = semua temujanji dalam bulan itu. "Hadir mengikut skop" = Berjaya + Tidak Berjaya. Umur dikira pada tarikh temujanji.</div>
+    <div class="hint" style="margin-top:8px" data-i="retenDef"></div>
   </div>
 </section>
 
@@ -180,11 +183,9 @@ tr.tot td{font-weight:700;background:#f5f7f9}
 <section id="t-rekod" class="hide">
   <div class="card">
     <div class="row">
-      <input id="q" placeholder="Cari nama / IC / indikasi…" style="flex:1;min-width:200px">
+      <input id="q" data-ph="search" style="flex:1;min-width:200px">
       <input type="month" id="recMonth" style="width:auto">
-      <select id="recHasil" style="width:auto">
-        <option value="">Semua hasil</option><option>Berjaya</option><option>Tidak Berjaya</option><option>Cicir</option><option value="-">Belum</option>
-      </select>
+      <select id="recHasil" style="width:auto"></select>
       <button onclick="csvAll()">⬇ CSV</button>
     </div>
   </div>
@@ -194,45 +195,45 @@ tr.tot td{font-weight:700;background:#f5f7f9}
 
 <!-- modals -->
 <div class="modal" id="mSettings"><div class="box">
-  <h3>Tetapan sambungan</h3>
-  <label>URL Web App Google Apps Script (berakhir dengan /exec)</label>
+  <h3 data-i="setTitle"></h3>
+  <label data-i="setUrl"></label>
   <input id="sUrl" placeholder="https://script.google.com/macros/s/…/exec">
   <div style="height:10px"></div>
-  <label>PIN klinik</label>
-  <input id="sPin" type="password" placeholder="PIN yang ditetapkan dalam Apps Script">
-  <div class="hint">Disimpan dalam pelayar ini sahaja. Kosongkan URL untuk kembali ke mod demo.</div>
+  <label data-i="setPin"></label>
+  <input id="sPin" type="password">
+  <div class="hint" data-i="setHint"></div>
   <div class="row" style="margin-top:16px;justify-content:flex-end">
-    <button onclick="closeM('mSettings')">Batal</button>
-    <button class="pri" onclick="saveSettings()">Simpan &amp; sambung</button>
+    <button onclick="closeM('mSettings')" data-i="cancel"></button>
+    <button class="pri" onclick="saveSettings()" data-i="saveConnect"></button>
   </div>
 </div></div>
 
 <div class="modal" id="mEdit"><div class="box">
-  <h3 id="mEditTitle">Edit temujanji</h3>
+  <h3 data-i="editTitle"></h3>
   <form id="fEdit" class="form" autocomplete="off"></form>
   <div class="row" style="margin-top:16px;justify-content:space-between">
-    <button id="btnDel" style="color:var(--bad)" onclick="delEdit()">Padam</button>
-    <div class="row"><button onclick="closeM('mEdit')">Batal</button><button class="pri" onclick="saveEdit()">Simpan</button></div>
+    <button style="color:var(--bad)" onclick="delEdit()" data-i="delete"></button>
+    <div class="row"><button onclick="closeM('mEdit')" data-i="cancel"></button><button class="pri" onclick="saveEdit()" data-i="save"></button></div>
   </div>
 </div></div>
 
 <div class="modal" id="mFU"><div class="box">
-  <h3>Temujanji susulan</h3>
+  <h3 data-i="fuTitle"></h3>
   <div id="fuWho" class="hint" style="margin-bottom:12px"></div>
   <div class="form">
-    <div><label>Tarikh temujanji susulan *</label><input type="date" id="fuDate"></div>
-    <div><label>Platform</label><select id="fuPlat"></select></div>
-    <div class="full"><label>Indikasi</label><input id="fuInd"></div>
+    <div><label data-i="fuDate"></label><input type="date" id="fuDate"></div>
+    <div><label data-i="fPlatform"></label><select id="fuPlat"></select></div>
+    <div class="full"><label data-i="fInd"></label><input id="fuInd"></div>
   </div>
   <div class="row" style="margin-top:16px;justify-content:flex-end">
-    <button onclick="closeM('mFU')">Batal</button><button class="pri" onclick="saveFU()">Simpan susulan</button>
+    <button onclick="closeM('mFU')" data-i="cancel"></button><button class="pri" onclick="saveFU()" data-i="saveFU"></button>
   </div>
 </div></div>
 
 <div class="toast" id="toast"></div>
 
 <script>
-/* ============ constants ============ */
+/* ============ constants (stored values stay in Malay, matching the reten) ============ */
 const SKOP = ['Pesakit Luar','Kesihatan Ibu','Cara Kerja','Fisioterapi','Dietetik','Pemakanan','Psikologi','Perkhidmatan Farmasi','Multi-Disciplinary Team (MDT)','Lain-lain'];
 const SUB = {'Pesakit Luar':['Saringan Kesihatan','Pengurangan Risiko','NCD','CD'],
              'Kesihatan Ibu':['Antenatal','Postnatal','Perancang Keluarga','Lain-lain']};
@@ -240,8 +241,105 @@ const SOKONG = SKOP.slice(2);
 const PLATFORM = ['Lain-lain','MyVAS','Google Meet'];
 const HASIL = ['Berjaya','Tidak Berjaya','Cicir'];
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-const BULAN = ['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogo','Sep','Okt','Nov','Dis'];
 const COLOR = {Berjaya:'#2e7d32','Tidak Berjaya':'#ef9a00',Cicir:'#c62828',Belum:'#b0bec5'};
+
+/* ============ language ============ */
+let LANG = localStorage.getItem('vc_lang') || 'ms';
+const TX = {
+  subtitle:['Konsultasi Secara Maya · KK Sungai Besi','Virtual Consultation · KK Sungai Besi'],
+  reload:['↻ Muat semula','↻ Reload'], settings:['⚙ Tetapan','⚙ Settings'],
+  tabDash:['📊 Dashboard','📊 Dashboard'], tabReg:['➕ Daftar Pesakit','➕ Register Patient'],
+  tabDaily:['✅ Temujanji Harian','✅ Daily Appointments'], tabReten:['📄 Reten Bulanan','📄 Monthly Return'],
+  tabRec:['🗂 Semua Rekod','🗂 All Records'],
+  modeDemo:['Mod demo (data contoh dalam pelayar)','Demo mode (sample data in this browser)'],
+  modeLive:['Disambung ke Google Sheet','Connected to Google Sheet'],
+  perDay:['Temujanji setiap hari','Appointments per day'], next7:['7 hari akan datang','Next 7 days'],
+  trend:['Trend bulanan','Monthly trend'], skopChart:['Skop perkhidmatan (bulan dipilih, hadir)','Service scope (selected month, attended)'],
+  regTitle:['Daftar temujanji VC','Register VC appointment'], saveAppt:['Simpan temujanji','Save appointment'],
+  clear:['Kosongkan','Clear'], regHint:['Tarikh, skop dan platform kekal selepas simpan supaya mudah daftar pesakit seterusnya.','Date, scope and platform are kept after saving so you can enter the next patient quickly.'],
+  today:['Hari ini','Today'], year:['Tahun','Year'], copyTbl:['📋 Salin jadual','📋 Copy table'], print:['🖨 Cetak / PDF','🖨 Print / PDF'],
+  retenHint:['Dikira automatik dari semua temujanji. Jadual yang sama ditulis ke tab <b>Reten &lt;tahun&gt;</b> dalam Google Sheet setiap kali ada perubahan.','Calculated automatically from all appointments. The same table is written to the <b>Reten &lt;year&gt;</b> tab in the Google Sheet whenever anything changes.'],
+  retenDef:['Demografik dan "Diberi janjitemu" = semua temujanji dalam bulan itu. "Hadir mengikut skop" = Berjaya + Tidak Berjaya. Umur dikira pada tarikh temujanji.','Demographics and "Given appointment" = all appointments in that month. "Attended by scope" = Successful + Unsuccessful. Age is calculated on the appointment date.'],
+  search:['Cari nama / IC / indikasi…','Search name / IC / indication…'],
+  setTitle:['Tetapan sambungan','Connection settings'], setUrl:['URL Web App Google Apps Script (berakhir dengan /exec)','Google Apps Script Web App URL (ends with /exec)'],
+  setPin:['PIN klinik','Clinic PIN'], setHint:['Disimpan dalam pelayar ini sahaja. Kosongkan URL untuk kembali ke mod demo.','Saved in this browser only. Clear the URL to go back to demo mode.'],
+  cancel:['Batal','Cancel'], saveConnect:['Simpan & sambung','Save & connect'], save:['Simpan','Save'], delete:['Padam','Delete'],
+  editTitle:['Edit temujanji','Edit appointment'], fuTitle:['Temujanji susulan','Follow-up appointment'],
+  fuDate:['Tarikh temujanji susulan *','Follow-up date *'], saveFU:['Simpan susulan','Save follow-up'],
+  fName:['Nama pesakit *','Patient name *'], fIC:['No. IC (12 digit, tanpa sengkang) *','IC No. (12 digits, no dashes) *'],
+  fICauto:['Jantina & umur dijana automatik','Gender & age generated automatically'],
+  fDate:['Tarikh temujanji *','Appointment date *'], fStatus:['Status','Status'], fSkop:['Skop perkhidmatan *','Service scope *'],
+  fSub:['Sub-skop','Sub-scope'], fPlatform:['Platform','Platform'], fOfficer:['Pegawai (pilihan)','Officer (optional)'],
+  fInd:['Indikasi','Indication'], fIndPh:['cth. Review SMBP, Saringan TB, review keputusan makmal','e.g. Review SMBP, TB screening, lab result review'],
+  fHasil:['Hasil','Outcome'], fNote:['Catatan','Notes'],
+  digits:['digit','digits'], badDob:['Tarikh lahir dalam IC tidak sah','Date of birth in IC is not valid'],
+  yrs:['tahun','yrs'], born:['lahir','born'], yrsShort:['thn','yrs'],
+  errName:['Sila isi nama','Please enter the name'], errIC:['No. IC mesti 12 digit yang sah','IC No. must be a valid 12-digit number'],
+  errDate:['Sila pilih tarikh temujanji','Please choose the appointment date'],
+  dupMsg:['Pesakit ini sudah ada <b>{n}</b> temujanji sebelum ini (terkini {d} – {h}). Status ditukar ke <b>Ulangan</b>.','This patient already has <b>{n}</b> earlier appointment(s) (latest {d} – {h}). Status changed to <b>Follow-up</b>.'],
+  pending:['belum','pending'],
+  clash:['Pesakit ini sudah ada temujanji pada tarikh yang sama. Simpan juga?','This patient already has an appointment on the same date. Save anyway?'],
+  saved:['Disimpan','Saved'], saveFail:['Gagal simpan','Save failed'], loadFail:['Gagal muat data','Could not load data'],
+  updFail:['Gagal kemaskini','Update failed'], fail:['Gagal','Failed'], updated:['Dikemaskini','Updated'], deleted:['Dipadam','Deleted'],
+  ind:['Indikasi','Indication'], followup:['➕ Susulan','➕ Follow-up'], edit:['✎ Edit','✎ Edit'], subPh:['— sub-skop —','— sub-scope —'],
+  dayStats:['{n} temujanji · {d} dikemaskini · {p} belum','{n} appointments · {d} updated · {p} pending'],
+  noAppt:['Tiada temujanji pada tarikh ini.','No appointments on this date.'],
+  pendBox:['<b>{n}</b> temujanji lepas belum ditanda hasil – klik untuk lihat','<b>{n}</b> past appointments have no outcome yet – click to view'],
+  pickDate:['Pilih tarikh','Choose a date'], fuSaved:['Susulan disimpan','Follow-up saved'],
+  delConfirm:['Padam temujanji {nm} pada {d}? Tindakan ini tidak boleh diundur.','Delete the appointment for {nm} on {d}? This cannot be undone.'],
+  retenTitle:['RETEN BULANAN PERKHIDMATAN KONSULTASI SECARA MAYA – KK Sungai Besi – {y}','MONTHLY RETURN – VIRTUAL CONSULTATION SERVICE – KK Sungai Besi – {y}'],
+  warnPend:['<b>{n}</b> temujanji lepas belum ditanda hasil (tidak dikira dalam Berjaya/Cicir).','<b>{n}</b> past appointments have no outcome (not counted as Successful/Missed).'],
+  warnSub:['<b>{n}</b> pesakit hadir tanpa sub-skop (tidak masuk lajur skop).','<b>{n}</b> attended patients have no sub-scope (not counted in the scope columns).'],
+  warnPre:['Sebelum hantar reten:','Before sending the return:'], warnPost:['Lengkapkan di tab Temujanji Harian.','Complete them in the Daily Appointments tab.'],
+  copied:['Jadual disalin – tampal dalam Excel / Sheets','Table copied – paste into Excel / Sheets'],
+  allHasil:['Semua hasil','All outcomes'], notYet:['Belum','Pending'],
+  cDate:['Tarikh','Date'], cName:['Nama','Name'], cGender:['Jantina','Gender'], cAge:['Umur','Age'], cSkop:['Skop','Scope'],
+  noRec:['Tiada rekod','No records'], showing:['Menunjukkan 500 daripada {n}. Tapis untuk lihat lebih.','Showing 500 of {n}. Filter to see more.'],
+  kToday:['Temujanji hari ini ({n} selesai)','Appointments today ({n} done)'], kWeek:['7 hari akan datang','Next 7 days'],
+  kMonth:['Temujanji {m}','Appointments {m}'], kRate:['Kadar berjaya (bulan dipilih)','Success rate (selected month)'],
+  kCicir:['Cicir (bulan dipilih)','Missed (selected month)'], kPend:['Lepas, belum ditanda hasil','Past, no outcome yet'],
+  todayB:['Hari ini','Today'], clickDay:['Klik tarikh untuk buka senarai.','Click a date to open its list.'],
+  given:['Diberi janjitemu','Given appointment'], attended:['Hadir','Attended'], noSub:['(tiada sub-skop)','(no sub-scope)'],
+  modeDemoT:['Mod demo','Demo mode'], connected:['Disambung','Connected'],
+  // reten headers
+  hBulan:['Bulan','Month'], hBaru:['Pelanggan Berdaftar (Baru)','Registered Clients (New)'], hDemo:['Demografik','Demographics'],
+  hGiven:['Diberi Janjitemu VC','Given VC Appointment'], hHadir:['Pelanggan yang Hadir','Clients Attended'],
+  hCicir:['Bilangan Kes Cicir','Missed Cases'], hBySkop:['Hadir Janjitemu Mengikut Skop Perkhidmatan','Attended by Service Scope'],
+  hUmur:['Umur','Age'], hJantina:['Jantina','Gender'], hOK:['Konsultasi Berjaya','Successful Consultation'],
+  hNotOK:['Konsultasi Tidak Berjaya','Unsuccessful Consultation'], hTotal:['JUMLAH','TOTAL']
+};
+const VAL = { // display labels for stored values
+  'Berjaya':'Successful','Tidak Berjaya':'Unsuccessful','Cicir':'Missed (DNA)','Belum':'Pending',
+  'Baru':'New','Ulangan':'Follow-up','Lelaki':'Male','Perempuan':'Female',
+  'Pesakit Luar':'Outpatient','Kesihatan Ibu':'Maternal Health','Saringan Kesihatan':'Health Screening',
+  'Pengurangan Risiko':'Risk Reduction','Perancang Keluarga':'Family Planning','Lain-lain':'Others',
+  'Cara Kerja':'Occupational Therapy','Fisioterapi':'Physiotherapy','Dietetik':'Dietetics','Pemakanan':'Nutrition',
+  'Psikologi':'Psychology','Perkhidmatan Farmasi':'Pharmacy Services'
+};
+const BULAN = {ms:['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogo','Sep','Okt','Nov','Dis'],en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']};
+const MONTH_MS = ['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
+const DAYS = {ms:['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'],en:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']};
+const t = (k,vars={}) => { let s=(TX[k]||[k,k])[LANG==='en'?1:0]; for(const v in vars) s=s.split('{'+v+'}').join(vars[v]); return s; };
+const L = v => (LANG==='en' && VAL[v]) ? VAL[v] : (v||'');
+const monthName = i => LANG==='en' ? MONTHS[i] : MONTH_MS[i];
+function applyLang(){
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-i]').forEach(el=>{ if(el.dataset.html) el.innerHTML=t(el.dataset.i); else el.textContent=t(el.dataset.i); });
+  document.querySelectorAll('[data-ph]').forEach(el=>el.placeholder=t(el.dataset.ph));
+  document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.lang===LANG));
+  $('sPin').placeholder = t('setPin');
+  $('modeTag').textContent = isDemo() ? t('modeDemo') : t('modeLive');
+  const h=$('recHasil').value;
+  $('recHasil').innerHTML=`<option value="">${t('allHasil')}</option>`+HASIL.map(x=>`<option value="${x}">${L(x)}</option>`).join('')+`<option value="-">${t('notYet')}</option>`;
+  $('recHasil').value=h;
+}
+function setLang(l){
+  LANG=l; localStorage.setItem('vc_lang',l);
+  const keep = $('fDaftar').innerHTML ? readForm('d') : null;
+  applyLang();
+  if(keep){ $('fDaftar').innerHTML=formHTML('d',keep); wireForm('d',keep); }
+  renderAll();
+}
 
 /* ============ state ============ */
 let ROWS = [];
@@ -257,8 +355,8 @@ const iso = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const todayISO = () => iso(new Date());
 const addDays = (s,n) => {const d=new Date(s+'T00:00:00');d.setDate(d.getDate()+n);return iso(d)};
 const dmy = s => s ? s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4) : '';
-const dayName = s => ['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'][new Date(s+'T00:00:00').getDay()];
-function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2400)}
+const dayName = s => DAYS[LANG][new Date(s+'T00:00:00').getDay()];
+function toast(m){const el=$('toast');el.textContent=m;el.classList.add('show');clearTimeout(el._h);el._h=setTimeout(()=>el.classList.remove('show'),2400)}
 function icInfo(ic, ref){
   ic=String(ic||'').replace(/\D/g,'');
   if(!/^\d{12}$/.test(ic)) return null;
@@ -284,7 +382,7 @@ async function api(action, payload={}){
   const res = await fetch(cfg.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
     body:JSON.stringify({action,pin:cfg.pin,...payload})});
   const j = await res.json();
-  if(!j.ok) throw new Error(j.error||'Ralat pelayan');
+  if(!j.ok) throw new Error(j.error||'Server error');
   return j;
 }
 function demoLoad(){
@@ -303,9 +401,9 @@ function demoApi(action,p){
 function seedDemo(){
   const names=['Pesakit Demo A','Pesakit Demo B','Pesakit Demo C','Pesakit Demo D','Pesakit Demo E','Pesakit Demo F','Pesakit Demo G','Pesakit Demo H','Pesakit Demo I','Pesakit Demo J','Pesakit Demo K','Pesakit Demo L'];
   const ind=['Review SMBP','Review SMBG','Review sx','Saringan TB','Review keputusan makmal','KBM'];
-  const out=[]; const t=todayISO(); let k=0;
+  const out=[]; const td=todayISO(); let k=0;
   for(let off=-12; off<=7; off++){
-    const d=addDays(t,off); const wd=new Date(d+'T00:00:00').getDay(); if(wd===0||wd===6) continue;
+    const d=addDays(td,off); const wd=new Date(d+'T00:00:00').getDay(); if(wd===0||wd===6) continue;
     const n=2+((off*7+20)%5);
     for(let j=0;j<n;j++){
       k++; const sk = k%9===0?'Kesihatan Ibu':(k%13===0?'Dietetik':'Pesakit Luar');
@@ -320,40 +418,41 @@ function seedDemo(){
 }
 
 async function reload(){
-  $('modeTag').textContent = isDemo() ? 'Mod demo (data contoh dalam pelayar)' : 'Disambung ke Google Sheet';
+  $('modeTag').textContent = isDemo() ? t('modeDemo') : t('modeLive');
   $('modeTag').className = 'mode'+(isDemo()?' demo':'');
   try{ const j=await api('list'); ROWS=j.rows.map(normalize); renderAll(); }
-  catch(e){ toast('Gagal muat data: '+e.message); }
+  catch(e){ toast(t('loadFail')+': '+e.message); }
 }
 function upsertLocal(o){const i=ROWS.findIndex(r=>r.ID===o.ID); o=normalize(o); if(i>=0) ROWS[i]=o; else ROWS.push(o)}
 
 /* ============ form builder ============ */
+const opt = (v,sel,label) => `<option value="${esc(v)}" ${v===sel?'selected':''}>${esc(label!=null?label:L(v))}</option>`;
 function formHTML(prefix, r={}){
-  const sel=(id,opts,val,extra='')=>`<select id="${prefix}${id}" ${extra}>${opts.map(o=>`<option ${o===val?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
+  const sel=(id,opts,val)=>`<select id="${prefix}${id}">${opts.map(o=>opt(o,val,o===''?'—':undefined)).join('')}</select>`;
   return `
-  <div><label>Nama pesakit *</label><input id="${prefix}Nama" value="${esc(r.Nama||'')}"></div>
-  <div><label>No. IC (12 digit, tanpa sengkang) *</label><input id="${prefix}IC" inputmode="numeric" maxlength="14" value="${esc(r.IC||'')}"><div class="hint" id="${prefix}ICh">Jantina &amp; umur dijana automatik</div></div>
-  <div><label>Tarikh temujanji *</label><input type="date" id="${prefix}TarikhTemujanji" value="${esc(r.TarikhTemujanji||'')}"></div>
-  <div><label>Status</label>${sel('Status',['Baru','Ulangan'],r.Status||'Baru')}</div>
-  <div><label>Skop perkhidmatan *</label>${sel('Skop',SKOP,r.Skop||'Pesakit Luar')}</div>
-  <div id="${prefix}SubWrap"><label>Sub-skop</label><select id="${prefix}SubSkop"></select></div>
-  <div><label>Platform</label>${sel('Platform',PLATFORM,r.Platform||'Lain-lain')}</div>
-  <div><label>Pegawai (pilihan)</label><input id="${prefix}Pegawai" value="${esc(r.Pegawai||'')}"></div>
-  <div class="full"><label>Indikasi</label><input id="${prefix}Indikasi" value="${esc(r.Indikasi||'')}" placeholder="cth. Review SMBP, Saringan TB, review keputusan makmal"></div>
-  ${prefix==='e'?`<div><label>Hasil</label>${sel('Hasil',['',...HASIL],r.Hasil||'')}</div>`:''}
-  <div class="full"><label>Catatan</label><input id="${prefix}Catatan" value="${esc(r.Catatan||'')}"></div>`;
+  <div><label>${t('fName')}</label><input id="${prefix}Nama" value="${esc(r.Nama||'')}"></div>
+  <div><label>${t('fIC')}</label><input id="${prefix}IC" inputmode="numeric" maxlength="14" value="${esc(r.IC||'')}"><div class="hint" id="${prefix}ICh">${t('fICauto')}</div></div>
+  <div><label>${t('fDate')}</label><input type="date" id="${prefix}TarikhTemujanji" value="${esc(r.TarikhTemujanji||'')}"></div>
+  <div><label>${t('fStatus')}</label>${sel('Status',['Baru','Ulangan'],r.Status||'Baru')}</div>
+  <div><label>${t('fSkop')}</label>${sel('Skop',SKOP,r.Skop||'Pesakit Luar')}</div>
+  <div id="${prefix}SubWrap"><label>${t('fSub')}</label><select id="${prefix}SubSkop"></select></div>
+  <div><label>${t('fPlatform')}</label>${sel('Platform',PLATFORM,r.Platform||'Lain-lain')}</div>
+  <div><label>${t('fOfficer')}</label><input id="${prefix}Pegawai" value="${esc(r.Pegawai||'')}"></div>
+  <div class="full"><label>${t('fInd')}</label><input id="${prefix}Indikasi" value="${esc(r.Indikasi||'')}" placeholder="${esc(t('fIndPh'))}"></div>
+  ${prefix==='e'?`<div><label>${t('fHasil')}</label>${sel('Hasil',['',...HASIL],r.Hasil||'')}</div>`:''}
+  <div class="full"><label>${t('fNote')}</label><input id="${prefix}Catatan" value="${esc(r.Catatan||'')}"></div>`;
 }
 function wireForm(prefix, r={}){
   const fillSub=()=>{const s=$(prefix+'Skop').value, opts=SUB[s];
     $(prefix+'SubWrap').classList.toggle('hide',!opts);
-    $(prefix+'SubSkop').innerHTML = opts ? ['', ...opts].map(o=>`<option ${o===(r.SubSkop||'')?'selected':''}>${esc(o)}</option>`).join('') : '';};
+    $(prefix+'SubSkop').innerHTML = opts ? ['', ...opts].map(o=>opt(o,r.SubSkop||'',o===''?'—':undefined)).join('') : '';};
   $(prefix+'Skop').onchange=()=>{r={...r,SubSkop:''};fillSub()}; fillSub();
   const icChk=()=>{
     const v=$(prefix+'IC').value.replace(/\D/g,''); const h=$(prefix+'ICh');
-    if(!v){h.className='hint';h.textContent='Jantina & umur dijana automatik';return}
+    if(!v){h.className='hint';h.textContent=t('fICauto');return}
     const d=icInfo(v,$(prefix+'TarikhTemujanji').value);
-    if(!d){h.className='hint bad';h.textContent=v.length!==12?`${v.length}/12 digit`:'Tarikh lahir dalam IC tidak sah';}
-    else{h.className='hint ok';h.textContent=`${d.gender} · ${d.age} tahun · lahir ${dmy(d.dob)}`}
+    if(!d){h.className='hint bad';h.textContent=v.length!==12?`${v.length}/12 ${t('digits')}`:t('badDob');}
+    else{h.className='hint ok';h.textContent=`${L(d.gender)} · ${d.age} ${t('yrs')} · ${t('born')} ${dmy(d.dob)}`}
     if(prefix==='d') dupCheck(v);
   };
   $(prefix+'IC').oninput=icChk; $(prefix+'TarikhTemujanji').onchange=icChk; icChk();
@@ -367,9 +466,9 @@ function readForm(prefix){
   return o;
 }
 function validate(o){
-  if(!o.Nama) return 'Sila isi nama';
-  if(!icInfo(o.IC)) return 'No. IC mesti 12 digit yang sah';
-  if(!o.TarikhTemujanji) return 'Sila pilih tarikh temujanji';
+  if(!o.Nama) return t('errName');
+  if(!icInfo(o.IC)) return t('errIC');
+  if(!o.TarikhTemujanji) return t('errDate');
   return '';
 }
 
@@ -386,15 +485,15 @@ function dupCheck(ic){
   if(!prev.length){$('dupWarn').innerHTML='';return}
   $('dStatus').value='Ulangan';
   if(!$('dNama').value) $('dNama').value=prev[0].Nama;
-  $('dupWarn').innerHTML=`<div class="warnbox">Pesakit ini sudah ada <b>${prev.length}</b> temujanji sebelum ini (terkini ${dmy(prev[0].TarikhTemujanji)} – ${esc(prev[0].Hasil||'belum')}). Status ditukar ke <b>Ulangan</b>.</div>`;
+  $('dupWarn').innerHTML=`<div class="warnbox">${t('dupMsg',{n:prev.length,d:dmy(prev[0].TarikhTemujanji),h:esc(prev[0].Hasil?L(prev[0].Hasil):t('pending'))})}</div>`;
 }
 async function submitDaftar(){
   const o=readForm('d'); const err=validate(o); if(err) return toast(err);
   const clash=ROWS.find(r=>r.IC===o.IC && r.TarikhTemujanji===o.TarikhTemujanji);
-  if(clash && !confirm('Pesakit ini sudah ada temujanji pada tarikh yang sama. Simpan juga?')) return;
+  if(clash && !confirm(t('clash'))) return;
   if(o.Pegawai) localStorage.setItem('vc_pegawai',o.Pegawai);
-  try{ const j=await api('add',{row:o}); upsertLocal(j.row); renderAll(); toast('Disimpan: '+o.Nama+' · '+dmy(o.TarikhTemujanji)); resetDaftar(false); }
-  catch(e){ toast('Gagal simpan: '+e.message) }
+  try{ const j=await api('add',{row:o}); upsertLocal(j.row); renderAll(); toast(t('saved')+': '+o.Nama+' · '+dmy(o.TarikhTemujanji)); resetDaftar(false); }
+  catch(e){ toast(t('saveFail')+': '+e.message) }
 }
 
 /* ============ TEMUJANJI HARIAN ============ */
@@ -406,18 +505,18 @@ function apptCard(r, showDate){
   const needSub = subOpts && !r.SubSkop && (r.Hasil==='Berjaya'||r.Hasil==='Tidak Berjaya');
   return `<div class="appt ${cls}">
     <div>
-      <div class="nm">${esc(r.Nama)} <span class="pill ${r.Status==='Ulangan'?'ulangan':'baru'}">${esc(r.Status||'')}</span></div>
-      <div class="meta">${showDate?`<b>${dmy(r.TarikhTemujanji)}</b> · `:''}${esc(r.IC)} · ${esc(r.Jantina||'?')} · ${esc(r.Umur||'?')} thn · ${esc(r.Skop)}${r.SubSkop?' – '+esc(r.SubSkop):''}</div>
-      ${r.Indikasi?`<div class="meta">Indikasi: ${esc(r.Indikasi)}</div>`:''}
+      <div class="nm">${esc(r.Nama)} <span class="pill ${r.Status==='Ulangan'?'ulangan':'baru'}">${esc(L(r.Status))}</span></div>
+      <div class="meta">${showDate?`<b>${dmy(r.TarikhTemujanji)}</b> · `:''}${esc(r.IC)} · ${esc(L(r.Jantina)||'?')} · ${esc(r.Umur||'?')} ${t('yrsShort')} · ${esc(L(r.Skop))}${r.SubSkop?' – '+esc(L(r.SubSkop)):''}</div>
+      ${r.Indikasi?`<div class="meta">${t('ind')}: ${esc(r.Indikasi)}</div>`:''}
       <div class="ctl">
-        <span class="oc">${HASIL.map(h=>`<button class="sm ${r.Hasil===h?'on '+h.replace(/\s/g,''):''}" onclick="setHasil('${r.ID}','${h}')">${h==='Berjaya'?'✔ ':h==='Cicir'?'✖ ':'⚠ '}${h}</button>`).join(' ')}</span>
-        <select title="Platform" onchange="patch('${r.ID}',{Platform:this.value})">${PLATFORM.map(p=>`<option ${p===r.Platform?'selected':''}>${p}</option>`).join('')}</select>
-        ${subOpts?`<select title="Sub-skop" style="${needSub?'border-color:var(--warn);background:var(--warn-soft)':''}" onchange="patch('${r.ID}',{SubSkop:this.value})">${['',...subOpts].map(p=>`<option value="${esc(p)}" ${p===r.SubSkop?'selected':''}>${p||'— sub-skop —'}</option>`).join('')}</select>`:''}
+        <span class="oc">${HASIL.map(h=>`<button class="sm ${r.Hasil===h?'on '+h.replace(/\s/g,''):''}" onclick="setHasil('${r.ID}','${h}')">${h==='Berjaya'?'✔ ':h==='Cicir'?'✖ ':'⚠ '}${L(h)}</button>`).join(' ')}</span>
+        <select title="${t('fPlatform')}" onchange="patch('${r.ID}',{Platform:this.value})">${PLATFORM.map(p=>opt(p,r.Platform)).join('')}</select>
+        ${subOpts?`<select title="${t('fSub')}" style="${needSub?'border-color:var(--warn);background:var(--warn-soft)':''}" onchange="patch('${r.ID}',{SubSkop:this.value})">${['',...subOpts].map(p=>opt(p,r.SubSkop||'',p===''?t('subPh'):undefined)).join('')}</select>`:''}
       </div>
     </div>
     <div style="display:flex;flex-direction:column;gap:6px">
-      <button class="sm" onclick="openFU('${r.ID}')">➕ Susulan</button>
-      <button class="sm" onclick="openEdit('${r.ID}')">✎ Edit</button>
+      <button class="sm" onclick="openFU('${r.ID}')">${t('followup')}</button>
+      <button class="sm" onclick="openEdit('${r.ID}')">${t('edit')}</button>
     </div>
   </div>`;
 }
@@ -425,33 +524,33 @@ function renderTemu(){
   const d=$('temuDate').value||todayISO();
   const list=ROWS.filter(r=>r.TarikhTemujanji===d).sort((a,b)=>a.Nama.localeCompare(b.Nama));
   const done=list.filter(r=>r.Hasil).length;
-  $('temuStats').innerHTML=`<b>${dayName(d)}, ${dmy(d)}</b> · ${list.length} temujanji · ${done} dikemaskini · ${list.length-done} belum`;
-  $('temuList').innerHTML = list.length ? list.map(r=>apptCard(r,false)).join('') : `<div class="card empty">Tiada temujanji pada tarikh ini.</div>`;
+  $('temuStats').innerHTML=`<b>${dayName(d)}, ${dmy(d)}</b> · ${t('dayStats',{n:list.length,d:done,p:list.length-done})}`;
+  $('temuList').innerHTML = list.length ? list.map(r=>apptCard(r,false)).join('') : `<div class="card empty">${t('noAppt')}</div>`;
   const pend=ROWS.filter(r=>r.TarikhTemujanji<todayISO() && !r.Hasil).sort((a,b)=>a.TarikhTemujanji.localeCompare(b.TarikhTemujanji));
-  $('pendingBox').innerHTML = pend.length ? `<details class="card" style="border-color:#ffd699;background:var(--warn-soft)"><summary style="cursor:pointer"><b>${pend.length}</b> temujanji lepas belum ditanda hasil – klik untuk lihat</summary><div style="margin-top:10px">${pend.map(r=>apptCard(r,true)).join('')}</div></details>` : '';
+  $('pendingBox').innerHTML = pend.length ? `<details class="card" style="border-color:#ffd699;background:var(--warn-soft)"><summary style="cursor:pointer">${t('pendBox',{n:pend.length})}</summary><div style="margin-top:10px">${pend.map(r=>apptCard(r,true)).join('')}</div></details>` : '';
 }
 async function patch(id, fields){
   const r=ROWS.find(x=>x.ID===id); if(!r) return;
   const before={...r}; Object.assign(r,fields); renderAll();
   try{ const j=await api('update',{row:{ID:id,...fields}}); upsertLocal(j.row); renderAll(); }
-  catch(e){ Object.assign(r,before); renderAll(); toast('Gagal kemaskini: '+e.message) }
+  catch(e){ Object.assign(r,before); renderAll(); toast(t('updFail')+': '+e.message) }
 }
 function setHasil(id,h){const r=ROWS.find(x=>x.ID===id); patch(id,{Hasil:r.Hasil===h?'':h})}
 let fuSrc=null;
 function openFU(id){
   fuSrc=ROWS.find(r=>r.ID===id);
-  $('fuWho').innerHTML=`${esc(fuSrc.Nama)} · ${esc(fuSrc.IC)} · ${esc(fuSrc.Skop)}${fuSrc.SubSkop?' – '+esc(fuSrc.SubSkop):''}`;
+  $('fuWho').innerHTML=`${esc(fuSrc.Nama)} · ${esc(fuSrc.IC)} · ${esc(L(fuSrc.Skop))}${fuSrc.SubSkop?' – '+esc(L(fuSrc.SubSkop)):''}`;
   $('fuDate').value=addDays(fuSrc.TarikhTemujanji,28);
-  $('fuPlat').innerHTML=PLATFORM.map(p=>`<option ${p===fuSrc.Platform?'selected':''}>${p}</option>`).join('');
+  $('fuPlat').innerHTML=PLATFORM.map(p=>opt(p,fuSrc.Platform)).join('');
   $('fuInd').value=fuSrc.Indikasi||'';
   $('mFU').classList.add('show');
 }
 async function saveFU(){
-  if(!$('fuDate').value) return toast('Pilih tarikh');
+  if(!$('fuDate').value) return toast(t('pickDate'));
   const o={Nama:fuSrc.Nama,IC:fuSrc.IC,Skop:fuSrc.Skop,SubSkop:fuSrc.SubSkop,Status:'Ulangan',TarikhTemujanji:$('fuDate').value,
     Platform:$('fuPlat').value,Indikasi:$('fuInd').value,Pegawai:fuSrc.Pegawai,Catatan:'',SusulanDari:fuSrc.ID,Hasil:''};
-  try{ const j=await api('add',{row:o}); upsertLocal(j.row); closeM('mFU'); renderAll(); toast('Susulan disimpan: '+dmy(o.TarikhTemujanji)); }
-  catch(e){ toast('Gagal: '+e.message) }
+  try{ const j=await api('add',{row:o}); upsertLocal(j.row); closeM('mFU'); renderAll(); toast(t('fuSaved')+': '+dmy(o.TarikhTemujanji)); }
+  catch(e){ toast(t('fail')+': '+e.message) }
 }
 
 /* ============ EDIT ============ */
@@ -462,20 +561,22 @@ function openEdit(id){
 }
 async function saveEdit(){
   const o=readForm('e'); const err=validate(o); if(err) return toast(err);
-  try{ const j=await api('update',{row:{ID:editId,...o}}); upsertLocal(j.row); closeM('mEdit'); renderAll(); toast('Dikemaskini'); }
-  catch(e){ toast('Gagal: '+e.message) }
+  try{ const j=await api('update',{row:{ID:editId,...o}}); upsertLocal(j.row); closeM('mEdit'); renderAll(); toast(t('updated')); }
+  catch(e){ toast(t('fail')+': '+e.message) }
 }
 async function delEdit(){
   const r=ROWS.find(x=>x.ID===editId);
-  if(!confirm(`Padam temujanji ${r.Nama} pada ${dmy(r.TarikhTemujanji)}? Tindakan ini tidak boleh diundur.`)) return;
-  try{ await api('delete',{id:editId}); ROWS=ROWS.filter(x=>x.ID!==editId); closeM('mEdit'); renderAll(); toast('Dipadam'); }
-  catch(e){ toast('Gagal: '+e.message) }
+  if(!confirm(t('delConfirm',{nm:r.Nama,d:dmy(r.TarikhTemujanji)}))) return;
+  try{ await api('delete',{id:editId}); ROWS=ROWS.filter(x=>x.ID!==editId); closeM('mEdit'); renderAll(); toast(t('deleted')); }
+  catch(e){ toast(t('fail')+': '+e.message) }
 }
 
 /* ============ RETEN ============ */
-const RET_HEAD = ['Bulan','Pelanggan Berdaftar (Baru)','<18','18-24','25-59','≥60','Lelaki','Perempuan','Diberi Janjitemu VC',
-  'Berjaya: MyVAS','Berjaya: Google Meet','Berjaya: Lain-lain','Tidak Berjaya','Cicir',
-  ...SUB['Pesakit Luar'].map(s=>'PL: '+s), ...SUB['Kesihatan Ibu'].map(s=>'KI: '+s), ...SOKONG];
+function retHead(){
+  return [t('hBulan'),t('hBaru'),'<18','18-24','25-59','≥60',L('Lelaki'),L('Perempuan'),t('hGiven'),
+    t('hOK')+': MyVAS',t('hOK')+': Google Meet',t('hOK')+': '+L('Lain-lain'),t('hNotOK'),L('Cicir'),
+    ...SUB['Pesakit Luar'].map(s=>L('Pesakit Luar')+': '+L(s)), ...SUB['Kesihatan Ibu'].map(s=>L('Kesihatan Ibu')+': '+L(s)), ...SOKONG.map(L)];
+}
 function retenRow(rows){
   const n={baru:0,a1:0,a2:0,a3:0,a4:0,m:0,f:0,myvas:0,gmeet:0,lain:0,tb:0,cicir:0};
   const pl=[0,0,0,0], ki=[0,0,0,0], sk=SOKONG.map(()=>0);
@@ -497,8 +598,8 @@ function retenRow(rows){
 }
 function retenData(year){
   const yr=ROWS.filter(r=>(r.TarikhTemujanji||'').startsWith(year+'-'));
-  const body=MONTHS.map((m,i)=>[m,...retenRow(yr.filter(r=>r.TarikhTemujanji.slice(5,7)===pad(i+1)))]);
-  const tot=['JUMLAH',...RET_HEAD.slice(1).map((_,j)=>body.reduce((s,r)=>s+r[j+1],0))];
+  const body=MONTHS.map((m,i)=>[monthName(i),...retenRow(yr.filter(r=>r.TarikhTemujanji.slice(5,7)===pad(i+1)))]);
+  const tot=[t('hTotal'),...body[0].slice(1).map((_,j)=>body.reduce((s,r)=>s+r[j+1],0))];
   return {yr,body,tot};
 }
 function renderReten(){
@@ -506,22 +607,21 @@ function renderReten(){
   const sel=$('retenYear'); const cur=sel.value||String(Math.max(2027,new Date().getFullYear()));
   sel.innerHTML=years.map(y=>`<option ${String(y)===cur?'selected':''}>${y}</option>`).join('');
   const year=sel.value; const {yr,body,tot}=retenData(year);
-  $('retenTitle').textContent=`RETEN BULANAN PERKHIDMATAN KONSULTASI SECARA MAYA – KK Sungai Besi – ${year}`;
+  $('retenTitle').textContent=t('retenTitle',{y:year});
   const nowM = String(new Date().getFullYear())===year ? new Date().getMonth() : -1;
-  const h1=`<tr><th class="l" rowspan="3">Bulan</th><th rowspan="3">Pelanggan Berdaftar (Baru)</th><th colspan="6">Demografik</th><th rowspan="3">Diberi Janjitemu VC</th><th colspan="4">Pelanggan yang Hadir</th><th rowspan="3">Bilangan Kes Cicir</th><th colspan="16">Hadir Janjitemu Mengikut Skop Perkhidmatan</th></tr>
-  <tr><th colspan="4">Umur</th><th colspan="2">Jantina</th><th colspan="3">Konsultasi Berjaya</th><th rowspan="2">Konsultasi Tidak Berjaya</th><th colspan="4">Pesakit Luar</th><th colspan="4">Kesihatan Ibu</th>${SOKONG.map(s=>`<th rowspan="2">${esc(s)}</th>`).join('')}</tr>
-  <tr><th>&lt;18</th><th>18-24</th><th>25-59</th><th>≥60</th><th>Lelaki</th><th>Perempuan</th><th>MyVAS</th><th>Google Meet</th><th>Lain-lain</th>${SUB['Pesakit Luar'].map(s=>`<th>${s}</th>`).join('')}${SUB['Kesihatan Ibu'].map(s=>`<th>${s}</th>`).join('')}</tr>`;
+  const h1=`<tr><th class="l" rowspan="3">${t('hBulan')}</th><th rowspan="3">${t('hBaru')}</th><th colspan="6">${t('hDemo')}</th><th rowspan="3">${t('hGiven')}</th><th colspan="4">${t('hHadir')}</th><th rowspan="3">${t('hCicir')}</th><th colspan="16">${t('hBySkop')}</th></tr>
+  <tr><th colspan="4">${t('hUmur')}</th><th colspan="2">${t('hJantina')}</th><th colspan="3">${t('hOK')}</th><th rowspan="2">${t('hNotOK')}</th><th colspan="4">${L('Pesakit Luar')}</th><th colspan="4">${L('Kesihatan Ibu')}</th>${SOKONG.map(s=>`<th rowspan="2">${esc(L(s))}</th>`).join('')}</tr>
+  <tr><th>&lt;18</th><th>18-24</th><th>25-59</th><th>≥60</th><th>${L('Lelaki')}</th><th>${L('Perempuan')}</th><th>MyVAS</th><th>Google Meet</th><th>${L('Lain-lain')}</th>${SUB['Pesakit Luar'].map(s=>`<th>${L(s)}</th>`).join('')}${SUB['Kesihatan Ibu'].map(s=>`<th>${L(s)}</th>`).join('')}</tr>`;
   const tr=(r,c='')=>`<tr class="${c}"><td class="l">${r[0]}</td>${r.slice(1).map(v=>`<td>${v||''}</td>`).join('')}</tr>`;
   $('retenTbl').innerHTML=h1+body.map((r,i)=>tr(r,i===nowM?'cur':'')).join('')+tr(tot,'tot');
-  // data quality
   const pend=yr.filter(r=>r.TarikhTemujanji<todayISO()&&!r.Hasil).length;
   const nosub=yr.filter(r=>SUB[r.Skop]&&!r.SubSkop&&(r.Hasil==='Berjaya'||r.Hasil==='Tidak Berjaya')).length;
-  const msgs=[]; if(pend) msgs.push(`<b>${pend}</b> temujanji lepas belum ditanda hasil (tidak dikira dalam Berjaya/Cicir).`);
-  if(nosub) msgs.push(`<b>${nosub}</b> pesakit hadir tanpa sub-skop (tidak masuk lajur skop).`);
-  $('retenWarn').innerHTML=msgs.length?`<div class="warnbox">Sebelum hantar reten: ${msgs.join(' ')} Lengkapkan di tab Temujanji Harian.</div>`:'';
+  const msgs=[]; if(pend) msgs.push(t('warnPend',{n:pend}));
+  if(nosub) msgs.push(t('warnSub',{n:nosub}));
+  $('retenWarn').innerHTML=msgs.length?`<div class="warnbox">${t('warnPre')} ${msgs.join(' ')} ${t('warnPost')}</div>`:'';
 }
-function retenMatrix(){const {body,tot}=retenData($('retenYear').value);return [RET_HEAD,...body,tot]}
-function copyReten(){const t=retenMatrix().map(r=>r.join('\t')).join('\n');navigator.clipboard.writeText(t).then(()=>toast('Jadual disalin – tampal dalam Excel / Sheets'))}
+function retenMatrix(){const {body,tot}=retenData($('retenYear').value);return [retHead(),...body,tot]}
+function copyReten(){const s=retenMatrix().map(r=>r.join('\t')).join('\n');navigator.clipboard.writeText(s).then(()=>toast(t('copied')))}
 function dl(name,rows){
   const csv=rows.map(r=>r.map(v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download=name;a.click();
@@ -537,76 +637,79 @@ function filteredRecs(){
 }
 function renderRekod(){
   const list=filteredRecs();
-  $('recTbl').innerHTML=`<tr><th class="l">Tarikh</th><th class="l">Nama</th><th class="l">IC</th><th>Jantina</th><th>Umur</th><th class="l">Skop</th><th>Status</th><th class="l">Indikasi</th><th>Platform</th><th>Hasil</th><th></th></tr>`+
-   (list.length?list.slice(0,500).map(r=>`<tr><td>${dmy(r.TarikhTemujanji)}</td><td>${esc(r.Nama)}</td><td>${esc(r.IC)}</td><td style="text-align:center">${esc(r.Jantina)}</td><td style="text-align:center">${esc(r.Umur)}</td><td>${esc(r.Skop)}${r.SubSkop?' – '+esc(r.SubSkop):''}</td><td style="text-align:center">${esc(r.Status)}</td><td>${esc(r.Indikasi)}</td><td style="text-align:center">${esc(r.Platform)}</td><td style="text-align:center;color:${COLOR[r.Hasil]||'var(--muted)'}">${esc(r.Hasil||'—')}</td><td><button class="sm" onclick="openEdit('${r.ID}')">✎</button></td></tr>`).join('')
-   :`<tr><td colspan="11" class="empty">Tiada rekod</td></tr>`)+(list.length>500?`<tr><td colspan="11" class="hint">Menunjukkan 500 daripada ${list.length}. Tapis untuk lihat lebih.</td></tr>`:'');
+  $('recTbl').innerHTML=`<tr><th class="l">${t('cDate')}</th><th class="l">${t('cName')}</th><th class="l">IC</th><th>${t('cGender')}</th><th>${t('cAge')}</th><th class="l">${t('cSkop')}</th><th>${t('fStatus')}</th><th class="l">${t('fInd')}</th><th>${t('fPlatform')}</th><th>${t('fHasil')}</th><th></th></tr>`+
+   (list.length?list.slice(0,500).map(r=>`<tr><td>${dmy(r.TarikhTemujanji)}</td><td>${esc(r.Nama)}</td><td>${esc(r.IC)}</td><td style="text-align:center">${esc(L(r.Jantina))}</td><td style="text-align:center">${esc(r.Umur)}</td><td>${esc(L(r.Skop))}${r.SubSkop?' – '+esc(L(r.SubSkop)):''}</td><td style="text-align:center">${esc(L(r.Status))}</td><td>${esc(r.Indikasi)}</td><td style="text-align:center">${esc(L(r.Platform))}</td><td style="text-align:center;color:${COLOR[r.Hasil]||'var(--muted)'}">${esc(r.Hasil?L(r.Hasil):'—')}</td><td><button class="sm" onclick="openEdit('${r.ID}')">✎</button></td></tr>`).join('')
+   :`<tr><td colspan="11" class="empty">${t('noRec')}</td></tr>`)+(list.length>500?`<tr><td colspan="11" class="hint">${t('showing',{n:list.length})}</td></tr>`:'');
 }
-function csvAll(){const k=['TarikhTemujanji','Nama','IC','Jantina','Umur','Skop','SubSkop','Status','Indikasi','Platform','Hasil','Pegawai','Catatan'];dl('VC_rekod.csv',[k,...filteredRecs().map(r=>k.map(x=>r[x]))])}
+function csvAll(){
+  const k=['TarikhTemujanji','Nama','IC','Jantina','Umur','Skop','SubSkop','Status','Indikasi','Platform','Hasil','Pegawai','Catatan'];
+  const hdr=[t('cDate'),t('cName'),'IC',t('cGender'),t('cAge'),t('cSkop'),t('fSub'),t('fStatus'),t('fInd'),t('fPlatform'),t('fHasil'),t('fOfficer'),t('fNote')];
+  const lab=new Set(['Jantina','Skop','SubSkop','Status','Platform','Hasil']);
+  dl('VC_records.csv',[hdr,...filteredRecs().map(r=>k.map(x=>lab.has(x)?L(r[x]):r[x]))]);
+}
 
 /* ============ DASHBOARD ============ */
 function renderDash(){
-  const t=todayISO(), wkEnd=addDays(t,6);
-  const dm=$('dashMonth').value||t.slice(0,7);
-  const today=ROWS.filter(r=>r.TarikhTemujanji===t);
-  const week=ROWS.filter(r=>r.TarikhTemujanji>=t&&r.TarikhTemujanji<=wkEnd);
+  const td=todayISO(), wkEnd=addDays(td,6);
+  const dm=$('dashMonth').value||td.slice(0,7);
+  const today=ROWS.filter(r=>r.TarikhTemujanji===td);
+  const week=ROWS.filter(r=>r.TarikhTemujanji>=td&&r.TarikhTemujanji<=wkEnd);
   const mon=ROWS.filter(r=>r.TarikhTemujanji.startsWith(dm));
   const monDone=mon.filter(r=>r.Hasil); const monOk=mon.filter(r=>r.Hasil==='Berjaya');
-  const pend=ROWS.filter(r=>r.TarikhTemujanji<t&&!r.Hasil).length;
+  const pend=ROWS.filter(r=>r.TarikhTemujanji<td&&!r.Hasil).length;
+  const bl=BULAN[LANG];
   const kp=(v,l,c='')=>`<div class="kpi ${c}"><div class="v">${v}</div><div class="l">${l}</div></div>`;
-  $('kpis').innerHTML=kp(today.length,`Temujanji hari ini (${today.filter(r=>r.Hasil).length} selesai)`)+
-    kp(week.length,'7 hari akan datang')+kp(mon.length,`Temujanji ${BULAN[+dm.slice(5)-1]} ${dm.slice(0,4)}`)+
-    kp(monDone.length?Math.round(monOk.length/monDone.length*100)+'%':'—','Kadar berjaya (bulan dipilih)')+
-    kp(mon.filter(r=>r.Hasil==='Cicir').length,'Cicir (bulan dipilih)')+
-    kp(pend,'Lepas, belum ditanda hasil',pend?'alert':'');
-  // daily chart
+  $('kpis').innerHTML=kp(today.length,t('kToday',{n:today.filter(r=>r.Hasil).length}))+
+    kp(week.length,t('kWeek'))+kp(mon.length,t('kMonth',{m:bl[+dm.slice(5)-1]+' '+dm.slice(0,4)}))+
+    kp(monDone.length?Math.round(monOk.length/monDone.length*100)+'%':'—',t('kRate'))+
+    kp(mon.filter(r=>r.Hasil==='Cicir').length,t('kCicir'))+
+    kp(pend,t('kPend'),pend?'alert':'');
   const [Y,M]=dm.split('-').map(Number); const days=new Date(Y,M,0).getDate();
   const labels=[],ser={Berjaya:[],'Tidak Berjaya':[],Cicir:[],Belum:[]};
-  for(let d=1;d<=days;d++){const ds=dm+'-'+pad(d); labels.push(d); const L=mon.filter(r=>r.TarikhTemujanji===ds);
-    ser.Berjaya.push(L.filter(r=>r.Hasil==='Berjaya').length); ser['Tidak Berjaya'].push(L.filter(r=>r.Hasil==='Tidak Berjaya').length);
-    ser.Cicir.push(L.filter(r=>r.Hasil==='Cicir').length); ser.Belum.push(L.filter(r=>!r.Hasil).length);}
-  drawChart('cDaily',{type:'bar',data:{labels,datasets:Object.keys(ser).map(k=>({label:k,data:ser[k],backgroundColor:COLOR[k],stack:'s'}))},
+  for(let d=1;d<=days;d++){const ds=dm+'-'+pad(d); labels.push(d); const D=mon.filter(r=>r.TarikhTemujanji===ds);
+    ser.Berjaya.push(D.filter(r=>r.Hasil==='Berjaya').length); ser['Tidak Berjaya'].push(D.filter(r=>r.Hasil==='Tidak Berjaya').length);
+    ser.Cicir.push(D.filter(r=>r.Hasil==='Cicir').length); ser.Belum.push(D.filter(r=>!r.Hasil).length);}
+  drawChart('cDaily',{type:'bar',data:{labels,datasets:Object.keys(ser).map(k=>({label:L(k),data:ser[k],backgroundColor:COLOR[k],stack:'s'}))},
     options:{maintainAspectRatio:false,scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,beginAtZero:true,ticks:{precision:0}}},plugins:{legend:{position:'bottom'}},
       onClick:(e,els)=>{if(els.length){setDay(dm+'-'+pad(els[0].index+1));go('temu')}}}});
-  // upcoming
-  let up=''; for(let i=0;i<7;i++){const ds=addDays(t,i); const n=ROWS.filter(r=>r.TarikhTemujanji===ds).length;
-    up+=`<div class="row" style="justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);cursor:pointer" onclick="setDay('${ds}');go('temu')"><span>${i===0?'<b>Hari ini</b>':dayName(ds)} · ${dmy(ds)}</span><b>${n||'<span style="color:var(--muted);font-weight:400">–</span>'}</b></div>`;}
-  $('upcoming').innerHTML=up+'<div class="hint" style="margin-top:8px">Klik tarikh untuk buka senarai.</div>';
-  // trend
+  let up=''; for(let i=0;i<7;i++){const ds=addDays(td,i); const n=ROWS.filter(r=>r.TarikhTemujanji===ds).length;
+    up+=`<div class="row" style="justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);cursor:pointer" onclick="setDay('${ds}');go('temu')"><span>${i===0?'<b>'+t('todayB')+'</b>':dayName(ds)} · ${dmy(ds)}</span><b>${n||'<span style="color:var(--muted);font-weight:400">–</span>'}</b></div>`;}
+  $('upcoming').innerHTML=up+`<div class="hint" style="margin-top:8px">${t('clickDay')}</div>`;
   $('trendYear').textContent=Y;
   const yr=ROWS.filter(r=>r.TarikhTemujanji.startsWith(Y+'-'));
-  const by=k=>BULAN.map((_,i)=>yr.filter(r=>r.TarikhTemujanji.slice(5,7)===pad(i+1)&&k(r)).length);
-  drawChart('cTrend',{type:'line',data:{labels:BULAN,datasets:[
-    {label:'Diberi janjitemu',data:by(()=>true),borderColor:'#0b6e69',backgroundColor:'#0b6e69',tension:.3},
-    {label:'Berjaya',data:by(r=>r.Hasil==='Berjaya'),borderColor:'#2e7d32',backgroundColor:'#2e7d32',tension:.3},
-    {label:'Cicir',data:by(r=>r.Hasil==='Cicir'),borderColor:'#c62828',backgroundColor:'#c62828',tension:.3}]},
+  const by=k=>bl.map((_,i)=>yr.filter(r=>r.TarikhTemujanji.slice(5,7)===pad(i+1)&&k(r)).length);
+  drawChart('cTrend',{type:'line',data:{labels:bl,datasets:[
+    {label:t('given'),data:by(()=>true),borderColor:'#0b6e69',backgroundColor:'#0b6e69',tension:.3},
+    {label:L('Berjaya'),data:by(r=>r.Hasil==='Berjaya'),borderColor:'#2e7d32',backgroundColor:'#2e7d32',tension:.3},
+    {label:L('Cicir'),data:by(r=>r.Hasil==='Cicir'),borderColor:'#c62828',backgroundColor:'#c62828',tension:.3}]},
     options:{maintainAspectRatio:false,scales:{y:{beginAtZero:true,ticks:{precision:0}}},plugins:{legend:{position:'bottom'}}}});
-  // skop
   const hadir=mon.filter(r=>r.Hasil==='Berjaya'||r.Hasil==='Tidak Berjaya'); const cnt={};
-  hadir.forEach(r=>{const k=r.SubSkop?`${r.Skop==='Pesakit Luar'?'PL':'KI'}: ${r.SubSkop}`:(SUB[r.Skop]?r.Skop+' (tiada sub-skop)':r.Skop);cnt[k]=(cnt[k]||0)+1});
+  hadir.forEach(r=>{const k=r.SubSkop?`${L(r.Skop)}: ${L(r.SubSkop)}`:(SUB[r.Skop]?L(r.Skop)+' '+t('noSub'):L(r.Skop));cnt[k]=(cnt[k]||0)+1});
   const ks=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
-  drawChart('cSkop',{type:'bar',data:{labels:ks,datasets:[{label:'Hadir',data:ks.map(k=>cnt[k]),backgroundColor:'#0b6e69'}]},
+  drawChart('cSkop',{type:'bar',data:{labels:ks,datasets:[{label:t('attended'),data:ks.map(k=>cnt[k]),backgroundColor:'#0b6e69'}]},
     options:{indexAxis:'y',maintainAspectRatio:false,scales:{x:{beginAtZero:true,ticks:{precision:0}}},plugins:{legend:{display:false}}}});
 }
 function drawChart(id,cfgc){ if(typeof Chart==='undefined') return; if(charts[id]) charts[id].destroy(); charts[id]=new Chart($(id),cfgc) }
 
 /* ============ shell ============ */
 function renderAll(){renderDash();renderTemu();renderReten();renderRekod()}
-function go(t){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
-  document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hide',s.id!=='t-'+t)); window.scrollTo(0,0)}
+function go(tab){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+  document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hide',s.id!=='t-'+tab)); window.scrollTo(0,0)}
 function closeM(id){$(id).classList.remove('show')}
 function openSettings(){$('sUrl').value=cfg.url;$('sPin').value=cfg.pin;$('mSettings').classList.add('show')}
 function saveSettings(){
   cfg.url=$('sUrl').value.trim(); cfg.pin=$('sPin').value.trim();
   localStorage.setItem('vc_url',cfg.url); localStorage.setItem('vc_pin',cfg.pin);
-  closeM('mSettings'); reload().then(()=>toast(isDemo()?'Mod demo':'Disambung'));
+  closeM('mSettings'); reload().then(()=>toast(isDemo()?t('modeDemoT'):t('connected')));
 }
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.t));
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
 document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('show')}));
 $('dashMonth').value=todayISO().slice(0,7); $('dashMonth').onchange=renderDash;
 $('temuDate').value=todayISO(); $('temuDate').onchange=renderTemu;
 $('retenYear').onchange=renderReten;
 ['q','recMonth','recHasil'].forEach(id=>$(id).addEventListener('input',renderRekod));
-resetDaftar(true); reload();
+applyLang(); resetDaftar(true); reload();
 </script>
 </body>
 </html>
